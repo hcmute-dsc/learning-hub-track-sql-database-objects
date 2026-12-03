@@ -1,7 +1,7 @@
 ---
 uid: "84a63e85-799f-5df7-8158-499d77fbdcb4"
 slug: "transactions-acid"
-title: "Ngày 16: Transaction và ACID"
+title: "Transaction và ACID"
 summary: "ACID, `BEGIN`/`COMMIT`/`ROLLBACK`, `SAVEPOINT`, autocommit; isolation level và các hiện tượng (dirty/non-repeatable/phantom read, lost update) có demo hai phiên `psql`; `SELECT ... FOR UPDATE`; deadlock; chuyển tiền an toàn"
 estimatedMinutes: 85
 objectives:
@@ -25,7 +25,7 @@ license: "MIT"
 - Viết được câu trừ tồn kho an toàn khi nhiều người mua cùng lúc (UPDATE có điều kiện hoặc `SELECT ... FOR UPDATE`).
 - Nhận ra deadlock và tránh nó bằng cách khóa theo một thứ tự cố định.
 
-**Cần biết trước:** [Ngày 6](/lessons/5eb7d481-4759-506f-a92d-0aecb0093d38) (INSERT/UPDATE/DELETE, RETURNING, ràng buộc CHECK), [Ngày 2](/lessons/0bf413e2-4991-569a-96ae-445371b1f1cc) (ràng buộc).
+**Cần biết trước:** [Thêm, sửa, xóa dữ liệu (INSERT, UPDATE, DELETE)](/lessons/5eb7d481-4759-506f-a92d-0aecb0093d38) (INSERT/UPDATE/DELETE, RETURNING, ràng buộc CHECK), [Bảng, kiểu dữ liệu và ràng buộc](/lessons/0bf413e2-4991-569a-96ae-445371b1f1cc) (ràng buộc).
 
 > Bài này có sửa dữ liệu shop thật (các ví dụ có `COMMIT` hoặc chạy ở chế độ autocommit). Mọi kết quả trong bài được chạy trên dữ liệu gốc, nên sau mỗi ví dụ như vậy bài sẽ nhắc bạn chạy lại hai file init như trong [setup/README.md](../../../setup/README.md#làm-lại-từ-đầu) mục "Làm lại từ đầu" trước khi đi tiếp.
 
@@ -62,7 +62,7 @@ stateDiagram-v2
 
 ## 2. Autocommit: khi bạn không viết BEGIN
 
-Từ [Ngày 1](/lessons/cede657f-6c2f-5ddd-b27d-f5b9f8933690) tới giờ bạn chưa viết `BEGIN` lần nào, nhưng thật ra mọi câu lệnh đều chạy trong transaction. PostgreSQL mặc định ở chế độ **autocommit**: mỗi câu lệnh đứng riêng là một transaction, chạy xong là tự COMMIT.
+Từ [Giới thiệu SQL, RDBMS và môi trường thực hành](/lessons/cede657f-6c2f-5ddd-b27d-f5b9f8933690) tới giờ bạn chưa viết `BEGIN` lần nào, nhưng thật ra mọi câu lệnh đều chạy trong transaction. PostgreSQL mặc định ở chế độ **autocommit**: mỗi câu lệnh đứng riêng là một transaction, chạy xong là tự COMMIT.
 
 Hệ quả: `ROLLBACK` sau một câu lệnh lẻ không cứu được gì.
 
@@ -206,7 +206,7 @@ UPDATE 0
 UPDATE 0
 ```
 
-Không có lỗi nào. Nếu sau hai câu này bạn gõ `COMMIT`, phần còn lại của transaction (tạo đơn, ...) vẫn được lưu. Vì vậy **người viết transaction phải tự kiểm tra số dòng bị ảnh hưởng** (`UPDATE 0` trong psql, `rowcount` trong code ứng dụng ở [Ngày 23](/lessons/0b4131f9-7ef0-5b68-b628-ea29ac9fb40d), `FOUND` trong PL/pgSQL ở [Ngày 17](03-stored-procedures-functions.md)) rồi quyết định ROLLBACK. Còn ràng buộc `CHECK` là chốt chặn cuối cùng: nó biến "số âm" thành lỗi thật.
+Không có lỗi nào. Nếu sau hai câu này bạn gõ `COMMIT`, phần còn lại của transaction (tạo đơn, ...) vẫn được lưu. Vì vậy **người viết transaction phải tự kiểm tra số dòng bị ảnh hưởng** (`UPDATE 0` trong psql, `rowcount` trong code ứng dụng ở [Kết nối SQL từ ứng dụng](/lessons/0b4131f9-7ef0-5b68-b628-ea29ac9fb40d), `FOUND` trong PL/pgSQL ở [Function và Stored Procedure](03-stored-procedures-functions.md)) rồi quyết định ROLLBACK. Còn ràng buộc `CHECK` là chốt chặn cuối cùng: nó biến "số âm" thành lỗi thật.
 
 ## 4. SAVEPOINT: lùi một bước, không hủy cả đơn
 
@@ -588,7 +588,7 @@ DETAIL:  Failing row contains (2, -100000).
 ROLLBACK;
 ```
 
-Số dư không đổi. Trong psql bạn tự nhìn `UPDATE 1` / `UPDATE 0` để quyết định; ở [Ngày 17](03-stored-procedures-functions.md) ta sẽ gói toàn bộ logic này vào một procedure để database tự kiểm tra và báo lỗi rõ ràng.
+Số dư không đổi. Trong psql bạn tự nhìn `UPDATE 1` / `UPDATE 0` để quyết định; ở [Function và Stored Procedure](03-stored-procedures-functions.md) ta sẽ gói toàn bộ logic này vào một procedure để database tự kiểm tra và báo lỗi rõ ràng.
 
 ## Lỗi thường gặp
 

@@ -2,7 +2,7 @@
 
 ## Bài tập
 
-Khôi phục dữ liệu gốc trước khi làm. Bài 3 và Bài 4 bổ sung những trường hợp mà trigger `trg_order_items_decrease_stock` ([Ngày 18](../../lessons/04-triggers.md) [mục 5](../../lessons/04-triggers.md#5-after-row-trừ-tồn-kho-an-toàn)) chưa xử lý, và tự tạo trigger riêng. Bài 7 cần trigger đó cùng procedure `place_order` của [Ngày 17](../../lessons/03-stored-procedures-functions.md) [mục 6](../../lessons/03-stored-procedures-functions.md#6-procedure-call-và-đặt-hàng-an-toàn).
+Khôi phục dữ liệu gốc trước khi làm. Bài 3 và Bài 4 bổ sung những trường hợp mà trigger `trg_order_items_decrease_stock` ([Trigger](../../lessons/04-triggers.md) [mục 5](../../lessons/04-triggers.md#5-after-row-trừ-tồn-kho-an-toàn)) chưa xử lý, và tự tạo trigger riêng. Bài 7 cần trigger đó cùng procedure `place_order` của [Function và Stored Procedure](../../lessons/03-stored-procedures-functions.md) [mục 6](../../lessons/03-stored-procedures-functions.md#6-procedure-call-và-đặt-hàng-an-toàn).
 
 ### Cơ bản
 
@@ -113,7 +113,7 @@ Nếu đơn không tồn tại, `v_channel` là NULL và hàm áp mức 50%; cò
 
 ### Vận dụng
 
-**Bài 3.** Trigger ở [Ngày 18, mục 5](../../lessons/04-triggers.md#5-after-row-trừ-tồn-kho-an-toàn) chỉ trừ kho khi thêm dòng hàng. Viết trigger AFTER DELETE trên `order_items` để trả lại kho khi xóa dòng hàng. Thử xóa toàn bộ dòng hàng của đơn 40 (một Xiaomi Redmi Note 13, sản phẩm 12) và so sánh tồn kho trước và sau.
+**Bài 3.** Trigger ở [Trigger, mục 5](../../lessons/04-triggers.md#5-after-row-trừ-tồn-kho-an-toàn) chỉ trừ kho khi thêm dòng hàng. Viết trigger AFTER DELETE trên `order_items` để trả lại kho khi xóa dòng hàng. Thử xóa toàn bộ dòng hàng của đơn 40 (một Xiaomi Redmi Note 13, sản phẩm 12) và so sánh tồn kho trước và sau.
 
 <details>
 <summary>Đáp án</summary>
@@ -215,7 +215,7 @@ iPhone: 15 → 14 (lấy thêm 1) → 16 (trả lại 2). Khi `v_delta` âm, đi
 
 </details>
 
-**Bài 5.** Viết một trigger audit tổng quát cho bảng `orders`: mọi INSERT, UPDATE, DELETE đều ghi vào bảng `audit_log` gồm tên bảng, loại thao tác, `order_id`, toàn bộ dòng cũ và dòng mới. Dùng `to_jsonb(OLD)` / `to_jsonb(NEW)` để biến cả dòng thành JSON (JSONB sẽ học kỹ ở [Ngày 22](/lessons/fb9f69ca-9e06-5127-853e-0386075566c7)). Thử thêm một đơn, đổi trạng thái, rồi xóa nó.
+**Bài 5.** Viết một trigger audit tổng quát cho bảng `orders`: mọi INSERT, UPDATE, DELETE đều ghi vào bảng `audit_log` gồm tên bảng, loại thao tác, `order_id`, toàn bộ dòng cũ và dòng mới. Dùng `to_jsonb(OLD)` / `to_jsonb(NEW)` để biến cả dòng thành JSON (JSONB sẽ học kỹ ở [Làm việc với JSON và JSONB](/lessons/fb9f69ca-9e06-5127-853e-0386075566c7)). Thử thêm một đơn, đổi trạng thái, rồi xóa nó.
 
 <details>
 <summary>Đáp án</summary>
@@ -343,7 +343,7 @@ Trigger mức câu lệnh chạy một lần sau khi mọi dòng đã sửa, nh�
 
 </details>
 
-**Bài 7.** Khôi phục dữ liệu gốc, tạo trigger `trg_order_items_decrease_stock` ([Ngày 18, mục 5](../../lessons/04-triggers.md#5-after-row-trừ-tồn-kho-an-toàn)) và procedure `place_order` ([Ngày 17, mục 6](../../lessons/03-stored-procedures-functions.md#6-procedure-call-và-đặt-hàng-an-toàn)). Dự đoán tồn kho chuột G102 (sản phẩm 16, đang có 60) sau `CALL place_order(16, 16, 2, NULL);`, chạy thử, giải thích và đề xuất cách sửa.
+**Bài 7.** Khôi phục dữ liệu gốc, tạo trigger `trg_order_items_decrease_stock` ([Trigger, mục 5](../../lessons/04-triggers.md#5-after-row-trừ-tồn-kho-an-toàn)) và procedure `place_order` ([Function và Stored Procedure, mục 6](../../lessons/03-stored-procedures-functions.md#6-procedure-call-và-đặt-hàng-an-toàn)). Dự đoán tồn kho chuột G102 (sản phẩm 16, đang có 60) sau `CALL place_order(16, 16, 2, NULL);`, chạy thử, giải thích và đề xuất cách sửa.
 
 <details>
 <summary>Đáp án</summary>
