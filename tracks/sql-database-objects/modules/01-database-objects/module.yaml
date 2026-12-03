@@ -1,6 +1,6 @@
 uid: "a6897387-f521-5180-b7d2-616ec5166f85"
 slug: "database-objects"
-title: "Chặng 3: Index, transaction và các đối tượng database"
+title: "Index, transaction và các đối tượng database"
 lessons:
   - 01-index
   - 02-transactions-acid
