@@ -2,7 +2,7 @@
 
 ## Bài tập
 
-Nhớ khôi phục dữ liệu gốc trước khi làm (file init cũng xóa các function của bài trước). Bài nào dùng `order_total` thì tạo lại nó theo [Ngày 17](../../lessons/03-stored-procedures-functions.md) [mục 2](../../lessons/03-stored-procedures-functions.md#2-function-đầu-tiên-language-sql).
+Nhớ khôi phục dữ liệu gốc trước khi làm (file init cũng xóa các function của bài trước). Bài nào dùng `order_total` thì tạo lại nó theo [Function và Stored Procedure](../../lessons/03-stored-procedures-functions.md) [mục 2](../../lessons/03-stored-procedures-functions.md#2-function-đầu-tiên-language-sql).
 
 ### Cơ bản
 
@@ -74,7 +74,7 @@ Kết quả:
 | 16 | Tạ Quang Sơn |
 | 17 | Châu Ngọc Trâm |
 
-Chạy được, nhưng hàm bị gọi 18 lần, mỗi lần một truy vấn. Với bảng lớn, `NOT EXISTS` ([Ngày 11](/lessons/b6103102-58b2-59ef-b904-f6164e82dda0)) hay `LEFT JOIN ... IS NULL` ([Ngày 10](/lessons/ec9b758d-47df-55b9-bece-b913cdda65f7)) hiệu quả hơn.
+Chạy được, nhưng hàm bị gọi 18 lần, mỗi lần một truy vấn. Với bảng lớn, `NOT EXISTS` ([Truy vấn con (subquery) và CTE](/lessons/b6103102-58b2-59ef-b904-f6164e82dda0)) hay `LEFT JOIN ... IS NULL` ([Kết hợp nhiều bảng với JOIN](/lessons/ec9b758d-47df-55b9-bece-b913cdda65f7)) hiệu quả hơn.
 
 </details>
 
@@ -276,7 +276,7 @@ ERROR:  Số lượng nhập phải lớn hơn 0
 
 ### Thử thách
 
-**Bài 7.** Tạo lại bảng `wallets` của [Ngày 16](../../lessons/02-transactions-acid.md) (1: 1.000.000, 2: 500.000, 3: 0). Viết procedure `transfer(p_from, p_to, p_amount)` chuyển tiền an toàn: số tiền phải dương, không tự chuyển cho mình, cả hai ví phải tồn tại, khóa hai ví theo thứ tự `customer_id` để tránh deadlock, không đủ tiền thì báo lỗi rõ ràng. Thử: 2 → 1 300.000; 2 → 3 300.000; 1 → 99 1.000; 1 → 1 1.000.
+**Bài 7.** Tạo lại bảng `wallets` của [Transaction và ACID](../../lessons/02-transactions-acid.md) (1: 1.000.000, 2: 500.000, 3: 0). Viết procedure `transfer(p_from, p_to, p_amount)` chuyển tiền an toàn: số tiền phải dương, không tự chuyển cho mình, cả hai ví phải tồn tại, khóa hai ví theo thứ tự `customer_id` để tránh deadlock, không đủ tiền thì báo lỗi rõ ràng. Thử: 2 → 1 300.000; 2 → 3 300.000; 1 → 99 1.000; 1 → 1 1.000.
 
 > Gợi ý: `PERFORM ... FOR UPDATE` khóa dòng mà không cần lấy kết quả; ngay sau đó `GET DIAGNOSTICS v_n = ROW_COUNT;` cho biết câu vừa chạy đã chạm bao nhiêu dòng, tức đã khóa được mấy ví.
 
@@ -359,7 +359,7 @@ ERROR:  Không thể tự chuyển cho chính mình
 
 </details>
 
-**Bài 8.** Viết procedure `cancel_order(p_order_id)`: chỉ hủy được đơn `pending` hoặc `paid`; khi hủy phải trả lại tồn kho cho mọi sản phẩm trong đơn (gợi ý: `UPDATE ... FROM`, [Ngày 6](/lessons/5eb7d481-4759-506f-a92d-0aecb0093d38)) và đổi trạng thái thành `cancelled`, tất cả trong một transaction. Thử với đơn 39 (`paid`) và đơn 37 (`shipped`), so sánh tồn kho trước và sau.
+**Bài 8.** Viết procedure `cancel_order(p_order_id)`: chỉ hủy được đơn `pending` hoặc `paid`; khi hủy phải trả lại tồn kho cho mọi sản phẩm trong đơn (gợi ý: `UPDATE ... FROM`, [Thêm, sửa, xóa dữ liệu (INSERT, UPDATE, DELETE)](/lessons/5eb7d481-4759-506f-a92d-0aecb0093d38)) và đổi trạng thái thành `cancelled`, tất cả trong một transaction. Thử với đơn 39 (`paid`) và đơn 37 (`shipped`), so sánh tồn kho trước và sau.
 
 <details>
 <summary>Đáp án</summary>

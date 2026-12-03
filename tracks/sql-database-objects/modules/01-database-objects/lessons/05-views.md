@@ -1,7 +1,7 @@
 ---
 uid: "95cfcf3a-d50e-5110-9e23-8439de6da65d"
 slug: "views"
-title: "Ngày 19: View và materialized view"
+title: "View và materialized view"
 summary: "View, view cập nhật được và giới hạn, `WITH CHECK OPTION`, materialized view và `REFRESH`, dùng view để giới hạn những gì người khác được xem"
 estimatedMinutes: 85
 objectives:
@@ -28,7 +28,7 @@ license: "MIT"
 - Tạo materialized view, làm mới bằng `REFRESH MATERIALIZED VIEW` (kể cả `CONCURRENTLY`), và giải thích khi nào nên dùng nó thay cho view thường.
 - Dùng view để chỉ cho người khác thấy những cột họ cần thấy.
 
-**Cần biết trước:** [Ngày 9](/lessons/0e099bb5-7564-5554-948b-ae363d597116) (GROUP BY), [Ngày 10](/lessons/ec9b758d-47df-55b9-bece-b913cdda65f7) (JOIN), [Ngày 15](01-index.md) (index), [Ngày 16](02-transactions-acid.md) (transaction).
+**Cần biết trước:** [Nhóm dữ liệu với GROUP BY và HAVING](/lessons/0e099bb5-7564-5554-948b-ae363d597116) (GROUP BY), [Kết hợp nhiều bảng với JOIN](/lessons/ec9b758d-47df-55b9-bece-b913cdda65f7) (JOIN), [Index](01-index.md) (index), [Transaction và ACID](02-transactions-acid.md) (transaction).
 
 ## View là gì?
 
@@ -148,7 +148,7 @@ GROUP BY c.customer_id, c.full_name;
 Hai chi tiết đáng chú ý:
 
 - `LEFT JOIN` giữ lại khách chưa mua gì. Nếu dùng `JOIN`, khách 16 và 17 biến mất khỏi view.
-- Điều kiện `t.status NOT IN ('pending', 'cancelled')` đặt ở `ON` chứ không ở `WHERE`. Đặt ở `WHERE` sẽ loại luôn khách chỉ có đơn chưa thanh toán hoặc đã hủy, biến LEFT JOIN thành INNER JOIN (đã gặp ở [Ngày 10](/lessons/ec9b758d-47df-55b9-bece-b913cdda65f7)).
+- Điều kiện `t.status NOT IN ('pending', 'cancelled')` đặt ở `ON` chứ không ở `WHERE`. Đặt ở `WHERE` sẽ loại luôn khách chỉ có đơn chưa thanh toán hoặc đã hủy, biến LEFT JOIN thành INNER JOIN (đã gặp ở [Kết hợp nhiều bảng với JOIN](/lessons/ec9b758d-47df-55b9-bece-b913cdda65f7)).
 
 ```sql
 SELECT * FROM customer_spending ORDER BY total_spent DESC LIMIT 5;
@@ -348,7 +348,7 @@ DETAIL:  Views containing GROUP BY are not automatically updatable.
 HINT:  To enable updating the view, provide an INSTEAD OF UPDATE trigger or an unconditional ON UPDATE DO INSTEAD rule.
 ```
 
-Điều này hợp lý: một dòng của `order_totals` gộp từ nhiều dòng `order_items`, nên "sửa `total_amount` thành 500" không có nghĩa rõ ràng. Muốn cập nhật trạng thái đơn, hãy `UPDATE orders` trực tiếp. Nếu thật sự cần ghi qua một view phức tạp, bạn viết trigger `INSTEAD OF` (trigger đã học ở [Ngày 18](04-triggers.md)) để tự quyết định ghi vào bảng nào.
+Điều này hợp lý: một dòng của `order_totals` gộp từ nhiều dòng `order_items`, nên "sửa `total_amount` thành 500" không có nghĩa rõ ràng. Muốn cập nhật trạng thái đơn, hãy `UPDATE orders` trực tiếp. Nếu thật sự cần ghi qua một view phức tạp, bạn viết trigger `INSTEAD OF` (trigger đã học ở [Trigger](04-triggers.md)) để tự quyết định ghi vào bảng nào.
 
 Muốn biết nhanh view nào cập nhật được, hỏi `information_schema.views` (xem [bài tập 6](../exercises/views-exercises/statement.md)).
 
@@ -452,7 +452,7 @@ SELECT * FROM customer_directory ORDER BY customer_id LIMIT 5;
 
 (Khách 5 không có email và ngày sinh, nên hai cột đó là NULL.)
 
-Riêng việc tạo view **chưa bảo vệ được gì**: ai có quyền đọc bảng `customers` vẫn đọc thẳng bảng. View chỉ thành lớp bảo vệ khi kết hợp với phân quyền: cấp cho tài khoản của bạn thực tập quyền `SELECT` trên `customer_directory` (dạng `GRANT SELECT ON customer_directory TO <tài khoản>`) và không cấp quyền nào trên bảng `customers`. PostgreSQL kiểm tra quyền trên bảng gốc theo chủ sở hữu view, nên người đó đọc được view mà không đọc được bảng. Cách tạo tài khoản (role), `GRANT` và `REVOKE` sẽ học kỹ ở [Ngày 30](/lessons/aed122a8-95bc-5eac-bd3e-08ba93cc624d).
+Riêng việc tạo view **chưa bảo vệ được gì**: ai có quyền đọc bảng `customers` vẫn đọc thẳng bảng. View chỉ thành lớp bảo vệ khi kết hợp với phân quyền: cấp cho tài khoản của bạn thực tập quyền `SELECT` trên `customer_directory` (dạng `GRANT SELECT ON customer_directory TO <tài khoản>`) và không cấp quyền nào trên bảng `customers`. PostgreSQL kiểm tra quyền trên bảng gốc theo chủ sở hữu view, nên người đó đọc được view mà không đọc được bảng. Cách tạo tài khoản (role), `GRANT` và `REVOKE` sẽ học kỹ ở [Bảo mật cơ sở dữ liệu](/lessons/aed122a8-95bc-5eac-bd3e-08ba93cc624d).
 
 ## Materialized view: lưu sẵn kết quả
 
@@ -631,7 +631,7 @@ DROP VIEW perf.monthly_revenue_v;
 
 ## Lỗi thường gặp
 
-**1. Nghĩ rằng view làm truy vấn nhanh hơn.** View thường chỉ là truy vấn được đặt tên; PostgreSQL vẫn chạy toàn bộ JOIN và GROUP BY bên dưới. Truy vấn chậm thì xem index ([Ngày 15](01-index.md)) và plan ([Ngày 20](06-query-performance.md)), hoặc cân nhắc materialized view nếu chấp nhận số liệu trễ.
+**1. Nghĩ rằng view làm truy vấn nhanh hơn.** View thường chỉ là truy vấn được đặt tên; PostgreSQL vẫn chạy toàn bộ JOIN và GROUP BY bên dưới. Truy vấn chậm thì xem index ([Index](01-index.md)) và plan ([Đọc kế hoạch thực thi với EXPLAIN](06-query-performance.md)), hoặc cân nhắc materialized view nếu chấp nhận số liệu trễ.
 
 **2. Chèn cột vào giữa khi `CREATE OR REPLACE VIEW`.** Báo lỗi `cannot change name of view column`. Thêm cột mới ở cuối, hoặc `DROP VIEW` rồi tạo lại.
 
@@ -654,7 +654,7 @@ Kết quả rỗng (0 dòng). Dùng `LEFT JOIN` và `COALESCE(SUM(...), 0)` như
 
 **6. Quên `REFRESH` materialized view.** Báo cáo hiện số cũ mà không báo lỗi gì. Ghi rõ lịch làm mới, và cân nhắc thêm cột thời điểm tính (ví dụ `now() AS refreshed_at`) vào materialized view để người xem biết số liệu tính lúc nào.
 
-**7. Tưởng view đã bảo vệ dữ liệu.** View che cột chỉ có tác dụng khi người dùng không có quyền đọc bảng gốc. Phân quyền học ở [Ngày 30](/lessons/aed122a8-95bc-5eac-bd3e-08ba93cc624d).
+**7. Tưởng view đã bảo vệ dữ liệu.** View che cột chỉ có tác dụng khi người dùng không có quyền đọc bảng gốc. Phân quyền học ở [Bảo mật cơ sở dữ liệu](/lessons/aed122a8-95bc-5eac-bd3e-08ba93cc624d).
 
 ## Bài tập
 
@@ -665,7 +665,7 @@ Phần bài tập của bài này nằm ở bài tập [**Bài tập: View và m
 - View là truy vấn được đặt tên. View thường không lưu dữ liệu, mỗi lần đọc PostgreSQL chạy lại truy vấn gốc, nên dữ liệu luôn mới nhưng không nhanh hơn.
 - `CREATE OR REPLACE VIEW` trong PostgreSQL chỉ được thêm cột ở cuối; muốn đổi nhiều hơn thì `DROP VIEW` rồi tạo lại. `DROP VIEW` báo lỗi khi có đối tượng phụ thuộc, `CASCADE` xóa luôn chúng.
 - View một bảng, không GROUP BY/DISTINCT/JOIN thì cập nhật được. `WITH CHECK OPTION` chặn ghi dữ liệu nằm ngoài điều kiện của view. View phức tạp cần trigger `INSTEAD OF`.
-- View giúp che cột nhạy cảm, nhưng chỉ có tác dụng bảo vệ khi đi kèm phân quyền ([Ngày 30](/lessons/aed122a8-95bc-5eac-bd3e-08ba93cc624d)).
+- View giúp che cột nhạy cảm, nhưng chỉ có tác dụng bảo vệ khi đi kèm phân quyền ([Bảo mật cơ sở dữ liệu](/lessons/aed122a8-95bc-5eac-bd3e-08ba93cc624d)).
 - Materialized view lưu kết quả ra đĩa: đọc rất nhanh, tạo index được, nhưng phải `REFRESH` (thêm `CONCURRENTLY` và UNIQUE index để không chặn người đọc).
 
 ## Đọc thêm

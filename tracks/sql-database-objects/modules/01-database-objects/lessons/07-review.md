@@ -1,8 +1,8 @@
 ---
 uid: "101ec2e5-daa9-5c01-af54-3acd1c096d3d"
 slug: "review-3"
-title: "Ngày 21: Ôn tập 3 (Ngày 15-20)"
-summary: "Bài tập tổng hợp Ngày 15-20"
+title: "Ôn tập: database objects"
+summary: "Bài tập tổng hợp các bài database objects"
 estimatedMinutes: 10
 objectives:
   - "Đo một truy vấn trên 1 triệu dòng bằng `EXPLAIN ANALYZE` trước và sau khi tạo index, và giải thích vì sao plan thay đổi."
@@ -22,7 +22,7 @@ authors:
 license: "MIT"
 ---
 
-> **Tóm tắt:** Bài ôn tập chặng 3: index, transaction, function và procedure, trigger, view, đọc plan bằng `EXPLAIN`. Trang này có bảng tóm tắt kiến thức chặng 3. Câu hỏi kiểm tra khái niệm và 10 bài tập chạy trên DSC Shop (schema `shop`) và dữ liệu lớn (schema `perf`), có đáp án và số đo thật, nằm ở trang [**Bài tập: Ôn tập 3 (Ngày 15-20)**](../exercises/review-3-exercises/statement.md).
+> **Tóm tắt:** Bài ôn tập chặng 3: index, transaction, function và procedure, trigger, view, đọc plan bằng `EXPLAIN`. Trang này có bảng tóm tắt kiến thức chặng 3. Câu hỏi kiểm tra khái niệm và 10 bài tập chạy trên DSC Shop (schema `shop`) và dữ liệu lớn (schema `perf`), có đáp án và số đo thật, nằm ở trang [**Bài tập: Ôn tập database objects**](../exercises/review-3-exercises/statement.md).
 
 **Sau bài này bạn có thể:**
 
@@ -32,14 +32,14 @@ license: "MIT"
 - Nhận ra xung đột giữa trigger và code ứng dụng (trừ kho hai lần) và chọn một nơi duy nhất cho mỗi quy tắc.
 - Dùng view để gói truy vấn JOIN nhiều bảng và viết điều kiện thời gian bằng khoảng nửa mở.
 
-**Cần biết trước:** [Ngày 15](01-index.md), [Ngày 16](02-transactions-acid.md), [Ngày 17](03-stored-procedures-functions.md), [Ngày 18](04-triggers.md), [Ngày 19](05-views.md), [Ngày 20](06-query-performance.md).
+**Cần biết trước:** [Index](01-index.md), [Transaction và ACID](02-transactions-acid.md), [Function và Stored Procedure](03-stored-procedures-functions.md), [Trigger](04-triggers.md), [View và materialized view](05-views.md), [Đọc kế hoạch thực thi với EXPLAIN](06-query-performance.md).
 
 ## Chuẩn bị
 
 - Database DSC Shop ở trạng thái gốc. Nếu đã sửa dữ liệu ở các bài trước, chạy lại script init (mục "Làm lại từ đầu" trong [setup/README.md](../../../setup/README.md#làm-lại-từ-đầu)).
 - Schema `perf` (100.000 khách, 1.000.000 đơn) đã được nạp bằng `setup/perf_seed.sql`. Bảng `perf.orders` chỉ có index khóa chính.
 - Mọi bài tập sửa dữ liệu shop đều kết thúc bằng `ROLLBACK`, và mọi index tạo trên `perf` đều được xóa ở cuối bài, để bài sau chạy trên cùng một trạng thái.
-- Plan trong đáp án được đo với cấu hình mặc định, **có** chạy song song (`Gather`, `Parallel Seq Scan`), khác với [Ngày 15](01-index.md) và [20](06-query-performance.md). Nếu phiên psql còn `SET max_parallel_workers_per_gather = 0`, chạy `RESET max_parallel_workers_per_gather;` trước.
+- Plan trong đáp án được đo với cấu hình mặc định, **có** chạy song song (`Gather`, `Parallel Seq Scan`), khác với [Index](01-index.md) và [Đọc kế hoạch thực thi với EXPLAIN](06-query-performance.md). Nếu phiên psql còn `SET max_parallel_workers_per_gather = 0`, chạy `RESET max_parallel_workers_per_gather;` trước.
 
 ## Tóm tắt kiến thức chặng 3
 
@@ -54,7 +54,7 @@ license: "MIT"
 
 ## Bài tập
 
-Phần bài tập của bài này nằm ở bài tập [**Bài tập: Ôn tập 3 (Ngày 15-20)**](../exercises/review-3-exercises/statement.md) ngay sau bài học.
+Phần bài tập của bài này nằm ở bài tập [**Bài tập: Ôn tập database objects**](../exercises/review-3-exercises/statement.md) ngay sau bài học.
 
 ## Tóm tắt
 

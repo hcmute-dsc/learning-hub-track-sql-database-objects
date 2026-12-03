@@ -1,7 +1,7 @@
 ---
 uid: "4c8a55a6-0461-59ca-b17d-59ba7a63d1fc"
 slug: "stored-procedures-functions"
-title: "Ngày 17: Function và Stored Procedure"
+title: "Function và Stored Procedure"
 summary: "Function và procedure bằng SQL và PL/pgSQL, tham số, `RETURNS TABLE`, `CALL`, xử lý lỗi (`RAISE`, `EXCEPTION`), transaction trong procedure"
 estimatedMinutes: 100
 objectives:
@@ -27,7 +27,7 @@ license: "MIT"
 - Viết được procedure đặt hàng trừ tồn kho an toàn khi nhiều người mua cùng lúc.
 - Chọn đúng giữa function và procedure, biết khi nào không nên đẩy logic vào database.
 
-**Cần biết trước:** [Ngày 16](02-transactions-acid.md) (transaction, khóa dòng), [Ngày 6](/lessons/5eb7d481-4759-506f-a92d-0aecb0093d38) (INSERT/UPDATE, RETURNING), [Ngày 8](/lessons/c9682a49-81f9-5338-9ef2-9f02eb33c31e) (hàm tổng hợp).
+**Cần biết trước:** [Transaction và ACID](02-transactions-acid.md) (transaction, khóa dòng), [Thêm, sửa, xóa dữ liệu (INSERT, UPDATE, DELETE)](/lessons/5eb7d481-4759-506f-a92d-0aecb0093d38) (INSERT/UPDATE, RETURNING), [Hàm tổng hợp (COUNT, SUM, AVG, MIN, MAX)](/lessons/c9682a49-81f9-5338-9ef2-9f02eb33c31e) (hàm tổng hợp).
 
 > Bài này tạo function, procedure và sửa dữ liệu shop. Muốn dọn sạch và đưa dữ liệu về như cũ, chạy lại hai file init như trong [setup/README.md](../../../setup/README.md#làm-lại-từ-đầu) mục "Làm lại từ đầu" (file init xóa cả schema `shop`, nên các function bạn tạo cũng mất theo).
 
@@ -35,7 +35,7 @@ license: "MIT"
 
 ## 1. Vì sao cần function và procedure?
 
-Từ [Ngày 8](/lessons/c9682a49-81f9-5338-9ef2-9f02eb33c31e) tới giờ, mỗi lần cần tổng tiền một đơn, bạn lại viết:
+Từ [Hàm tổng hợp (COUNT, SUM, AVG, MIN, MAX)](/lessons/c9682a49-81f9-5338-9ef2-9f02eb33c31e) tới giờ, mỗi lần cần tổng tiền một đơn, bạn lại viết:
 
 ```sql
 SELECT SUM(quantity * unit_price * (1 - discount))
@@ -49,13 +49,13 @@ Lợi ích thực sự:
 
 - **Một nguồn sự thật**: logic nghiệp vụ (tính tiền, đặt hàng, chuyển trạng thái) nằm một chỗ, mọi ứng dụng gọi chung.
 - **Ít vòng đi về qua mạng**: procedure đặt hàng chạy cả chục câu lệnh trong database, ứng dụng chỉ gửi một lệnh `CALL`.
-- **Phân quyền**: có thể cho một tài khoản quyền gọi procedure mà không cho quyền sửa trực tiếp bảng ([Ngày 30](/lessons/aed122a8-95bc-5eac-bd3e-08ba93cc624d)).
+- **Phân quyền**: có thể cho một tài khoản quyền gọi procedure mà không cho quyền sửa trực tiếp bảng ([Bảo mật cơ sở dữ liệu](/lessons/aed122a8-95bc-5eac-bd3e-08ba93cc624d)).
 
 Cái giá phải trả:
 
 - Code nằm trong database nên khó quản lý phiên bản, khó debug, khó viết test hơn code ứng dụng. Cần lưu file `.sql` trong git và có quy trình triển khai.
 - **Không tự nhanh hơn.** PL/pgSQL có giữ kế hoạch thực thi (plan) của các câu lệnh bên trong trong phạm vi một phiên kết nối, nhưng truy vấn có tham số gửi từ ứng dụng cũng được tối ưu tương tự. Function đặt trong `WHERE` còn có thể làm truy vấn chậm hơn vì chạy trên từng dòng và che mất index ([mục "Lỗi thường gặp"](#lỗi-thường-gặp)).
-- **Không tự an toàn.** Procedure vẫn có thể bị SQL injection nếu ghép chuỗi SQL động ([mục 8](#8-sql-động-và-sql-injection)), và vẫn có race condition nếu đọc rồi ghi không khóa ([Ngày 16](02-transactions-acid.md)).
+- **Không tự an toàn.** Procedure vẫn có thể bị SQL injection nếu ghép chuỗi SQL động ([mục 8](#8-sql-động-và-sql-injection)), và vẫn có race condition nếu đọc rồi ghi không khóa ([Transaction và ACID](02-transactions-acid.md)).
 
 ## 2. Function đầu tiên: LANGUAGE sql
 
@@ -85,7 +85,7 @@ $$;
 ```
 
 - Tên tham số có tiền tố `p_` để không trùng tên cột (lý do ở [mục "Lỗi thường gặp"](#lỗi-thường-gặp)).
-- `COALESCE(..., 0)`: đơn không có dòng hàng thì `SUM` ra NULL ([Ngày 8](/lessons/c9682a49-81f9-5338-9ef2-9f02eb33c31e)), ta đổi thành 0.
+- `COALESCE(..., 0)`: đơn không có dòng hàng thì `SUM` ra NULL ([Hàm tổng hợp (COUNT, SUM, AVG, MIN, MAX)](/lessons/c9682a49-81f9-5338-9ef2-9f02eb33c31e)), ta đổi thành 0.
 - `STABLE` giải thích ở [mục 5](#5-function-trả-về-bảng-returns-table).
 
 Gọi function như mọi hàm có sẵn (`UPPER`, `ROUND`, ...):
@@ -140,7 +140,7 @@ SELECT monthly_revenue(2025, 11) AS thang_11_2025,
 
 Hai chi tiết đáng học:
 
-- Lọc theo **khoảng** `>= ngày đầu tháng AND < ngày đầu tháng sau`, thay vì `EXTRACT(MONTH FROM order_date) = p_month`. Cách viết khoảng cho phép dùng index trên `order_date` ([Ngày 15](01-index.md)), còn bọc cột trong hàm thì không.
+- Lọc theo **khoảng** `>= ngày đầu tháng AND < ngày đầu tháng sau`, thay vì `EXTRACT(MONTH FROM order_date) = p_month`. Cách viết khoảng cho phép dùng index trên `order_date` ([Index](01-index.md)), còn bọc cột trong hàm thì không.
 - Tháng không có đơn trả về 0 nhờ `COALESCE`, không phải NULL.
 
 ## 3. PL/pgSQL: biến, IF, báo lỗi
@@ -163,7 +163,7 @@ END;
 $$;
 ```
 
-> `BEGIN ... END` ở đây chỉ là khối lệnh của PL/pgSQL, **không** mở transaction như `BEGIN;` ở [Ngày 16](02-transactions-acid.md).
+> `BEGIN ... END` ở đây chỉ là khối lệnh của PL/pgSQL, **không** mở transaction như `BEGIN;` ở [Transaction và ACID](02-transactions-acid.md).
 
 Ví dụ: xếp hạng khách theo tổng chi tiêu (theo quy ước doanh thu của khóa học: không tính đơn `pending` chưa thanh toán và đơn `cancelled` đã hủy). Từ 50 triệu là Vàng, từ 20 triệu là Bạc, có mua là Đồng, chưa mua là Mới.
 
@@ -347,10 +347,10 @@ Khai báo sai (ví dụ đánh dấu `IMMUTABLE` cho hàm đọc bảng) có th�
 
 Procedure khác function ở chỗ: không có giá trị trả về (kết quả đi qua tham số `OUT`), gọi bằng `CALL`, và được phép `COMMIT`/`ROLLBACK` bên trong ([mục 9](#9-transaction-bên-trong-procedure)).
 
-Ta viết procedure `place_order` thay cho đoạn đặt hàng gõ tay ở [Ngày 16](02-transactions-acid.md). Yêu cầu:
+Ta viết procedure `place_order` thay cho đoạn đặt hàng gõ tay ở [Transaction và ACID](02-transactions-acid.md). Yêu cầu:
 
 - Số lượng phải lớn hơn 0.
-- Trừ kho **an toàn khi nhiều người mua cùng lúc**: dùng một câu UPDATE có điều kiện để vừa khóa dòng vừa trừ ([Ngày 16, mục 6.2](02-transactions-acid.md#62-cách-1-để-database-tự-trừ-kèm-điều-kiện)), không đọc rồi mới ghi.
+- Trừ kho **an toàn khi nhiều người mua cùng lúc**: dùng một câu UPDATE có điều kiện để vừa khóa dòng vừa trừ ([Transaction và ACID, mục 6.2](02-transactions-acid.md#62-cách-1-để-database-tự-trừ-kèm-điều-kiện)), không đọc rồi mới ghi.
 - Sản phẩm không tồn tại, hết hàng hoặc ngừng bán (`is_active = FALSE`): báo lỗi rõ ràng, có mã lỗi.
 - Bất kỳ lỗi nào cũng làm mọi thay đổi bị hủy.
 
@@ -371,7 +371,7 @@ BEGIN
             USING ERRCODE = 'check_violation';
     END IF;
 
-    -- Trừ kho và khóa dòng trong cùng một câu (Ngày 16, mục 6.2)
+    -- Trừ kho và khóa dòng trong cùng một câu (bài “Transaction và ACID”, mục 6.2)
     UPDATE products
     SET stock_quantity = stock_quantity - p_quantity
     WHERE product_id = p_product_id
@@ -403,7 +403,7 @@ $$;
 
 Điểm mấu chốt:
 
-- `FOUND` là biến có sẵn trong PL/pgSQL: `TRUE` nếu câu lệnh vừa chạy tác động ít nhất một dòng. Đây chính là cách "tự kiểm tra `UPDATE 0`" mà [Ngày 16](02-transactions-acid.md) nhắc tới.
+- `FOUND` là biến có sẵn trong PL/pgSQL: `TRUE` nếu câu lệnh vừa chạy tác động ít nhất một dòng. Đây chính là cách "tự kiểm tra `UPDATE 0`" mà [Transaction và ACID](02-transactions-acid.md) nhắc tới.
 - `RETURNING price INTO v_price` lấy giá bán hiện tại ngay trong câu trừ kho, làm `unit_price` cho dòng hàng.
 - `USING ERRCODE = 'check_violation'` gắn mã lỗi SQLSTATE chuẩn (`23514`), ứng dụng dựa vào mã để xử lý thay vì đọc chữ. `HINT` thêm gợi ý.
 - `RAISE NOTICE` chỉ in thông báo, không dừng.
@@ -553,7 +553,7 @@ SELECT stock_quantity FROM products WHERE product_id = 22;
 | --- |
 | 39 |
 
-Sạc Anker ban đầu có 40, lần 1 trừ 1 còn 39. Lần 3 cũng đã trừ kho trước khi gặp lỗi khóa ngoại, nhưng phần đó được hoàn tác. Lý do: khối có `EXCEPTION` hoạt động như một **SAVEPOINT** ([Ngày 16, mục 4](02-transactions-acid.md#4-savepoint-lùi-một-bước-không-hủy-cả-đơn)). Khi lỗi xảy ra, mọi thay đổi bên trong khối bị lùi về savepoint rồi mới chạy nhánh `WHEN`.
+Sạc Anker ban đầu có 40, lần 1 trừ 1 còn 39. Lần 3 cũng đã trừ kho trước khi gặp lỗi khóa ngoại, nhưng phần đó được hoàn tác. Lý do: khối có `EXCEPTION` hoạt động như một **SAVEPOINT** ([Transaction và ACID, mục 4](02-transactions-acid.md#4-savepoint-lùi-một-bước-không-hủy-cả-đơn)). Khi lỗi xảy ra, mọi thay đổi bên trong khối bị lùi về savepoint rồi mới chạy nhánh `WHEN`.
 
 Ghi nhớ:
 
@@ -627,7 +627,7 @@ SELECT count_orders_by_status('delivered') AS delivered,
 | --- | --- |
 | 33 | 0 |
 
-Chuỗi `x' OR '1'='1` chỉ là một giá trị để so sánh, không trạng thái nào tên như vậy. Nếu viết `EXECUTE 'SELECT ... WHERE status = ''' || p_status || ''''`, chuỗi đó sẽ biến điều kiện thành luôn đúng. SQL injection từ phía ứng dụng sẽ học kỹ ở [Ngày 23](/lessons/0b4131f9-7ef0-5b68-b628-ea29ac9fb40d) và [Ngày 30](/lessons/aed122a8-95bc-5eac-bd3e-08ba93cc624d).
+Chuỗi `x' OR '1'='1` chỉ là một giá trị để so sánh, không trạng thái nào tên như vậy. Nếu viết `EXECUTE 'SELECT ... WHERE status = ''' || p_status || ''''`, chuỗi đó sẽ biến điều kiện thành luôn đúng. SQL injection từ phía ứng dụng sẽ học kỹ ở [Kết nối SQL từ ứng dụng](/lessons/0b4131f9-7ef0-5b68-b628-ea29ac9fb40d) và [Bảo mật cơ sở dữ liệu](/lessons/aed122a8-95bc-5eac-bd3e-08ba93cc624d).
 
 ## 9. Transaction bên trong procedure
 
@@ -851,7 +851,7 @@ HINT:  To call a procedure, use CALL.
 
 **4. `COMMIT` trong procedure được gọi bên trong `BEGIN`**, hoặc trong function: lỗi `invalid transaction termination` ([mục 9](#9-transaction-bên-trong-procedure)).
 
-**5. Đọc rồi ghi trong procedure mà tưởng là an toàn.** Đặt logic vào procedure không làm nó tự khóa dòng. `SELECT stock_quantity INTO v_stock ...` rồi `UPDATE ... SET stock_quantity = v_stock - p_quantity` vẫn bị lost update như [Ngày 16](02-transactions-acid.md). Dùng UPDATE có điều kiện như `place_order`, hoặc `SELECT ... FOR UPDATE`.
+**5. Đọc rồi ghi trong procedure mà tưởng là an toàn.** Đặt logic vào procedure không làm nó tự khóa dòng. `SELECT stock_quantity INTO v_stock ...` rồi `UPDATE ... SET stock_quantity = v_stock - p_quantity` vẫn bị lost update như [Transaction và ACID](02-transactions-acid.md). Dùng UPDATE có điều kiện như `place_order`, hoặc `SELECT ... FOR UPDATE`.
 
 **6. Bọc cột trong function ở WHERE.** `WHERE EXTRACT(MONTH FROM order_date) = 11` hay `WHERE customer_tier(customer_id) = 'Vàng'` phải tính hàm cho **từng dòng**, không dùng được index. Với bảng lớn, ưu tiên điều kiện dạng khoảng trên cột gốc như `monthly_revenue`.
 

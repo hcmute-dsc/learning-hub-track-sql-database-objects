@@ -1,7 +1,7 @@
 ---
 uid: "989b8b1f-0750-5a71-aa0b-21f1ad8cc4d7"
 slug: "triggers"
-title: "Ngày 18: Trigger"
+title: "Trigger"
 summary: "Trigger PL/pgSQL: `BEFORE`/`AFTER`, `ROW`/`STATEMENT`, `NEW`/`OLD`; trừ tồn kho, audit log, chặn dữ liệu sai; khi nào không nên dùng trigger"
 estimatedMinutes: 75
 objectives:
@@ -28,7 +28,7 @@ license: "MIT"
 - Viết được trigger ghi nhật ký thay đổi (audit log) và trigger chặn dữ liệu sai.
 - Biết xem, tắt, xóa trigger và nhận ra khi nào ràng buộc (constraint) hoặc procedure là lựa chọn tốt hơn.
 
-**Cần biết trước:** [Ngày 17](03-stored-procedures-functions.md) (PL/pgSQL, `RAISE EXCEPTION`, `FOUND`), [Ngày 16](02-transactions-acid.md) (transaction, khóa dòng).
+**Cần biết trước:** [Function và Stored Procedure](03-stored-procedures-functions.md) (PL/pgSQL, `RAISE EXCEPTION`, `FOUND`), [Transaction và ACID](02-transactions-acid.md) (transaction, khóa dòng).
 
 > Bài này gắn trigger vào các bảng shop và sửa dữ liệu. Muốn gỡ hết và đưa dữ liệu về như cũ, chạy lại hai file init như trong [setup/README.md](../../../setup/README.md#làm-lại-từ-đầu) mục "Làm lại từ đầu". Các ví dụ trong bài chạy nối tiếp nhau trên dữ liệu gốc.
 
@@ -83,7 +83,7 @@ Các lựa chọn:
 | `UPDATE OF price` | Chỉ chạy khi câu UPDATE có ghi vào cột `price` |
 | `WHEN (...)` | Điều kiện lọc trước khi gọi hàm, ví dụ `WHEN (OLD.price IS DISTINCT FROM NEW.price)` |
 
-(Còn `INSTEAD OF` dùng cho view, sẽ gặp ở [Ngày 19](05-views.md).)
+(Còn `INSTEAD OF` dùng cho view, sẽ gặp ở [View và materialized view](05-views.md).)
 
 Biến có sẵn trong trigger function (mức ROW):
 
@@ -117,7 +117,7 @@ Ba điều rút ra:
 
 - BEFORE ROW chạy **trước** khi kiểm tra `NOT NULL` và `CHECK`, nên nó có thể điền giá trị cho cột `NOT NULL` mà người chèn bỏ trống. [Mục 4](#4-before-row-tự-điền-giá-và-chặn-sản-phẩm-không-hợp-lệ) dùng đúng điều này.
 - AFTER ROW chạy khi mọi dòng của câu lệnh đã được ghi. Khóa ngoại cũng được kiểm tra ở giai đoạn này.
-- Trigger chạy **bên trong** transaction của câu lệnh. Trigger báo lỗi thì cả câu lệnh bị hủy (và transaction bị hủy, như [Ngày 16](02-transactions-acid.md)).
+- Trigger chạy **bên trong** transaction của câu lệnh. Trigger báo lỗi thì cả câu lệnh bị hủy (và transaction bị hủy, như [Transaction và ACID](02-transactions-acid.md)).
 
 Nếu một bảng có nhiều trigger cùng loại (cùng BEFORE ROW chẳng hạn), PostgreSQL chạy chúng theo **thứ tự tên trigger** (bảng chữ cái). Đặt tên có chủ đích nếu thứ tự quan trọng.
 
@@ -209,7 +209,7 @@ DELETE FROM order_items WHERE order_id = 40 AND product_id IN (16, 22);
 
 ## 5. AFTER ROW: trừ tồn kho an toàn
 
-Mỗi khi thêm dòng hàng, trừ `products.stock_quantity`. Bài cũ hay viết "đọc tồn kho, so sánh, rồi trừ". Như đã thấy ở [Ngày 16](02-transactions-acid.md), cách đó bán vượt kho khi hai đơn đến cùng lúc. Ta dùng lại đúng mẫu an toàn: **một câu UPDATE có điều kiện**, vừa khóa dòng vừa trừ, rồi kiểm tra `FOUND`.
+Mỗi khi thêm dòng hàng, trừ `products.stock_quantity`. Bài cũ hay viết "đọc tồn kho, so sánh, rồi trừ". Như đã thấy ở [Transaction và ACID](02-transactions-acid.md), cách đó bán vượt kho khi hai đơn đến cùng lúc. Ta dùng lại đúng mẫu an toàn: **một câu UPDATE có điều kiện**, vừa khóa dòng vừa trừ, rồi kiểm tra `FOUND`.
 
 ```sql
 CREATE OR REPLACE FUNCTION order_items_decrease_stock()
@@ -239,7 +239,7 @@ EXECUTE FUNCTION order_items_decrease_stock();
 
 Vì sao đặt ở AFTER chứ không BEFORE? Ở AFTER, dòng hàng đã qua mọi kiểm tra (`CHECK (quantity > 0)`, khóa chính, ...). Ta chỉ trừ kho cho dòng chắc chắn được ghi.
 
-Giờ đặt hàng chỉ cần tạo đơn và thêm dòng hàng. Giá và tồn kho do trigger lo. Như ở [Ngày 16](02-transactions-acid.md), `currval('orders_order_id_seq')` lấy id đơn vừa tạo trong phiên này thay vì gõ cứng số 41:
+Giờ đặt hàng chỉ cần tạo đơn và thêm dòng hàng. Giá và tồn kho do trigger lo. Như ở [Transaction và ACID](02-transactions-acid.md), `currval('orders_order_id_seq')` lấy id đơn vừa tạo trong phiên này thay vì gõ cứng số 41:
 
 ```sql
 BEGIN;
@@ -410,7 +410,7 @@ ORDER BY order_id;
 
 Câu thứ ba định hủy các đơn 37, 38, 39, 40. Chỉ cần đơn 37 vi phạm, cả câu bị hủy, nên đơn 38, 39 vẫn là `paid`.
 
-So với procedure `update_order_status` ở [Bài 5](../exercises/stored-procedures-functions-exercises/statement.md) của [Ngày 17](03-stored-procedures-functions.md): procedure chỉ bảo vệ khi người ta **chịu gọi nó**. Ai đó gõ thẳng `UPDATE orders SET status = ...` là qua mặt. Trigger thì chạy với mọi câu UPDATE, từ bất kỳ đâu. Đó là lý do chính đáng để dùng trigger.
+So với procedure `update_order_status` ở [Bài 5](../exercises/stored-procedures-functions-exercises/statement.md) của [Function và Stored Procedure](03-stored-procedures-functions.md): procedure chỉ bảo vệ khi người ta **chịu gọi nó**. Ai đó gõ thẳng `UPDATE orders SET status = ...` là qua mặt. Trigger thì chạy với mọi câu UPDATE, từ bất kỳ đâu. Đó là lý do chính đáng để dùng trigger.
 
 ## 8. FOR EACH STATEMENT và bảng chuyển tiếp
 
@@ -511,7 +511,7 @@ Thứ tự ưu tiên khi muốn bảo vệ dữ liệu:
 | Giá trị trong một dòng hợp lệ (`price >= 0`, `discount BETWEEN 0 AND 1`) | `CHECK` | CHECK đơn giản, nhanh, ai cũng thấy trong `\d` |
 | Không xóa sản phẩm đã có trong đơn | Khóa ngoại (mặc định `NO ACTION`/`RESTRICT`) | DSC Shop đã có sẵn, xem ví dụ bên dưới |
 | Giá trị mặc định | `DEFAULT` | |
-| Nghiệp vụ nhiều bước mà ứng dụng chủ động gọi | Procedure ([Ngày 17](03-stored-procedures-functions.md)) | Rõ ràng, nằm ở một chỗ |
+| Nghiệp vụ nhiều bước mà ứng dụng chủ động gọi | Procedure ([Function và Stored Procedure](03-stored-procedures-functions.md)) | Rõ ràng, nằm ở một chỗ |
 | Phải xảy ra với **mọi** thay đổi, kể cả gõ tay; so sánh cũ/mới; ghi log | Trigger | Đây mới là đất của trigger |
 
 Ví dụ: muốn "cấm xóa sản phẩm đã bán", không cần viết trigger, khóa ngoại `order_items.product_id` đã chặn:
@@ -602,7 +602,7 @@ SELECT (SELECT stock_quantity FROM products WHERE product_id = 999) < 2 AS het_h
 
 Đúng: kiểm tra `IF NOT FOUND` ngay sau `SELECT ... INTO` như [mục 4](#4-before-row-tự-điền-giá-và-chặn-sản-phẩm-không-hợp-lệ). Thêm nữa, mẫu "đọc rồi so sánh rồi trừ" còn bị race condition; dùng UPDATE có điều kiện như [mục 5](#5-after-row-trừ-tồn-kho-an-toàn).
 
-**4. Trừ kho hai lần.** Trigger ở [mục 5](#5-after-row-trừ-tồn-kho-an-toàn) đã trừ kho. Nếu ứng dụng vẫn gọi procedure `place_order` của [Ngày 17](03-stored-procedures-functions.md) (vốn cũng tự trừ kho), mỗi đơn bị trừ gấp đôi (Bài 7). Mỗi quy tắc nghiệp vụ chỉ nên nằm **một chỗ**: hoặc trigger, hoặc procedure.
+**4. Trừ kho hai lần.** Trigger ở [mục 5](#5-after-row-trừ-tồn-kho-an-toàn) đã trừ kho. Nếu ứng dụng vẫn gọi procedure `place_order` của [Function và Stored Procedure](03-stored-procedures-functions.md) (vốn cũng tự trừ kho), mỗi đơn bị trừ gấp đôi (Bài 7). Mỗi quy tắc nghiệp vụ chỉ nên nằm **một chỗ**: hoặc trigger, hoặc procedure.
 
 **5. Sửa `NEW` trong AFTER trigger.** Không có tác dụng, dòng đã được ghi rồi. Muốn sửa giá trị sắp ghi, dùng BEFORE.
 

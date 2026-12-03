@@ -1,6 +1,6 @@
 > Làm trên bộ dữ liệu DSC Shop. Tự viết và chạy truy vấn trước, sau đó mới mở **Đáp án** để so kết quả.
 
-> Khác với [Ngày 15](../../lessons/01-index.md) và [Ngày 20](../../lessons/06-query-performance.md), các plan trong bài ôn tập được đo với cấu hình mặc định, **có** chạy song song (nút `Gather`, `Parallel Seq Scan`). Nếu phiên psql của bạn còn `SET max_parallel_workers_per_gather = 0` từ bài trước, hãy chạy `RESET max_parallel_workers_per_gather;` trước khi làm.
+> Khác với [Index](../../lessons/01-index.md) và [Đọc kế hoạch thực thi với EXPLAIN](../../lessons/06-query-performance.md), các plan trong bài ôn tập được đo với cấu hình mặc định, **có** chạy song song (nút `Gather`, `Parallel Seq Scan`). Nếu phiên psql của bạn còn `SET max_parallel_workers_per_gather = 0` từ bài trước, hãy chạy `RESET max_parallel_workers_per_gather;` trước khi làm.
 
 ## Câu hỏi kiểm tra khái niệm
 
@@ -59,7 +59,7 @@ Function trả về một giá trị (hoặc một bảng với `RETURNS TABLE`)
 <details>
 <summary>Đáp án</summary>
 
-Không nhanh hơn: view thường chỉ là câu `SELECT` được đặt tên, mỗi lần đọc vẫn quét cả triệu đơn. Muốn nhanh thì dùng materialized view (đọc dưới 1 ms trong phép đo ở [Ngày 19](../../lessons/05-views.md)), đổi lại số liệu chỉ mới tới lần `REFRESH` gần nhất, và mỗi lần `REFRESH` tốn công chạy lại truy vấn gốc.
+Không nhanh hơn: view thường chỉ là câu `SELECT` được đặt tên, mỗi lần đọc vẫn quét cả triệu đơn. Muốn nhanh thì dùng materialized view (đọc dưới 1 ms trong phép đo ở [View và materialized view](../../lessons/05-views.md)), đổi lại số liệu chỉ mới tới lần `REFRESH` gần nhất, và mỗi lần `REFRESH` tốn công chạy lại truy vấn gốc.
 </details>
 
 **Câu 8.** Trong output của `EXPLAIN ANALYZE`, dòng `Parallel Seq Scan on orders (cost=0.00..13405.33 rows=4014 ...) (actual time=... rows=3287 loops=3)` cho bạn biết những gì? Khi `rows` ước lượng lệch rất xa `actual rows`, bạn làm gì đầu tiên?

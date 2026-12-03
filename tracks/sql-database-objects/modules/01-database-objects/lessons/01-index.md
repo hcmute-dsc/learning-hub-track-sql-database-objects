@@ -1,7 +1,7 @@
 ---
 uid: "5e972586-b489-513f-b017-17ea2a430910"
 slug: "index"
-title: "Ngày 15: Index"
+title: "Index"
 summary: "B-tree, đo trước/sau trên schema `perf`, index nhiều cột và quy tắc tiền tố trái, `UNIQUE` index, partial index, expression index, selectivity, chi phí ghi, index cho khóa ngoại"
 estimatedMinutes: 95
 objectives:
@@ -25,7 +25,7 @@ license: "MIT"
 - Dùng UNIQUE index, partial index và expression index đúng chỗ.
 - Giải thích vì sao index trên cột ít giá trị khác nhau thường vô dụng, và vì sao mỗi index làm `INSERT` chậm đi.
 
-**Cần biết trước:** [Ngày 2](/lessons/0bf413e2-4991-569a-96ae-445371b1f1cc) (khóa chính, khóa ngoại, UNIQUE), [Ngày 3](/lessons/b15db38a-ed7f-50ec-9ddf-d434c88184c9), [Ngày 4](/lessons/e6b0c5cb-4ad5-5d35-b580-b089b579b24b), [Ngày 6](/lessons/5eb7d481-4759-506f-a92d-0aecb0093d38) (BEGIN ... ROLLBACK).
+**Cần biết trước:** [Bảng, kiểu dữ liệu và ràng buộc](/lessons/0bf413e2-4991-569a-96ae-445371b1f1cc) (khóa chính, khóa ngoại, UNIQUE), [SELECT và WHERE, truy vấn và lọc dữ liệu](/lessons/b15db38a-ed7f-50ec-9ddf-d434c88184c9), [ORDER BY và LIMIT, sắp xếp và phân trang](/lessons/e6b0c5cb-4ad5-5d35-b580-b089b579b24b), [Thêm, sửa, xóa dữ liệu (INSERT, UPDATE, DELETE)](/lessons/5eb7d481-4759-506f-a92d-0aecb0093d38) (BEGIN ... ROLLBACK).
 
 ## Index là gì?
 
@@ -43,7 +43,7 @@ Index là "mục lục" đó: một cấu trúc riêng, lưu các giá trị c�
 
 <small>File gốc: [nền sáng](../../../assets/diagrams/index/seq-scan-va-index-scan.html) · [nền tối](../../../assets/diagrams/index/seq-scan-va-index-scan-dark.html)</small>
 
-B-tree phục vụ được các phép so sánh `=`, `<`, `<=`, `>`, `>=`, `BETWEEN`, `IN`, `IS NULL`, `LIKE 'abc%'` (tìm theo tiền tố, có điều kiện, xem [Ngày 28](/lessons/3d1620b6-aaf6-5983-a916-0f2d070b6113)), và cả `ORDER BY` trên cột đó (vì dữ liệu trong index đã sắp xếp).
+B-tree phục vụ được các phép so sánh `=`, `<`, `<=`, `>`, `>=`, `BETWEEN`, `IN`, `IS NULL`, `LIKE 'abc%'` (tìm theo tiền tố, có điều kiện, xem [Tối ưu truy vấn](/lessons/3d1620b6-aaf6-5983-a916-0f2d070b6113)), và cả `ORDER BY` trên cột đó (vì dữ liệu trong index đã sắp xếp).
 
 ## Chuẩn bị: bảng đủ lớn để đo
 
@@ -63,7 +63,7 @@ SELECT indexname FROM pg_indexes WHERE schemaname = 'perf';
 Quy ước cho cả bài:
 
 - Mỗi ví dụ bắt đầu từ trạng thái gốc ở trên. Ví dụ nào tạo index thì cuối ví dụ có `DROP INDEX` để trả lại trạng thái cũ. Nếu bạn bỏ qua bước xóa, kết quả của ví dụ sau có thể khác bài.
-- Để plan gọn và dễ so sánh, ta tắt chế độ chạy song song trong phiên làm việc ([Ngày 20](06-query-performance.md) sẽ giải thích chạy song song là gì). Lệnh `SET` chỉ có hiệu lực trong phiên hiện tại: trong `psql` chạy một lần là đủ; trong Adminer hãy dán nó cùng ô lệnh với truy vấn.
+- Để plan gọn và dễ so sánh, ta tắt chế độ chạy song song trong phiên làm việc ([Đọc kế hoạch thực thi với EXPLAIN](06-query-performance.md) sẽ giải thích chạy song song là gì). Lệnh `SET` chỉ có hiệu lực trong phiên hiện tại: trong `psql` chạy một lần là đủ; trong Adminer hãy dán nó cùng ô lệnh với truy vấn.
 
 ```sql
 SET max_parallel_workers_per_gather = 0;
@@ -73,7 +73,7 @@ SET max_parallel_workers_per_gather = 0;
 
 ## Đo trước và sau khi tạo index
 
-`EXPLAIN ANALYZE` đặt trước một câu truy vấn sẽ chạy thật câu đó rồi in ra **kế hoạch thực thi** (plan): PostgreSQL đã đọc dữ liệu bằng cách nào và mất bao lâu. Hôm nay ta chỉ cần nhìn ba thứ: tên thao tác ở dòng đầu (Seq Scan hay có chữ Index), dòng `Rows Removed by Filter`, và `Execution Time`. Cách đọc đầy đủ từng con số là nội dung của [Ngày 20](06-query-performance.md).
+`EXPLAIN ANALYZE` đặt trước một câu truy vấn sẽ chạy thật câu đó rồi in ra **kế hoạch thực thi** (plan): PostgreSQL đã đọc dữ liệu bằng cách nào và mất bao lâu. Hôm nay ta chỉ cần nhìn ba thứ: tên thao tác ở dòng đầu (Seq Scan hay có chữ Index), dòng `Rows Removed by Filter`, và `Execution Time`. Cách đọc đầy đủ từng con số là nội dung của [Đọc kế hoạch thực thi với EXPLAIN](06-query-performance.md).
 
 Tìm các đơn của khách 4242, khi chưa có index trên `customer_id`:
 
@@ -122,7 +122,7 @@ SELECT * FROM perf.orders WHERE customer_id = 4242;
  Execution Time: 0.164 ms
 ```
 
-Từ khoảng 100 ms xuống khoảng 0,16 ms. Plan bây giờ có hai tầng: `Bitmap Index Scan on idx_orders_customer_id` tra index để lấy vị trí 9 dòng, rồi `Bitmap Heap Scan` đọc đúng 9 khối dữ liệu đó (`Heap Blocks: exact=9`). Đây là một biến thể của việc dùng index; PostgreSQL có ba cách dùng index (Index Scan, Index Only Scan, Bitmap Scan) và tự chọn cách rẻ nhất, [Ngày 20](06-query-performance.md) sẽ so sánh chúng. Điều quan trọng: không còn dòng `Rows Removed by Filter: 999991`.
+Từ khoảng 100 ms xuống khoảng 0,16 ms. Plan bây giờ có hai tầng: `Bitmap Index Scan on idx_orders_customer_id` tra index để lấy vị trí 9 dòng, rồi `Bitmap Heap Scan` đọc đúng 9 khối dữ liệu đó (`Heap Blocks: exact=9`). Đây là một biến thể của việc dùng index; PostgreSQL có ba cách dùng index (Index Scan, Index Only Scan, Bitmap Scan) và tự chọn cách rẻ nhất, [Đọc kế hoạch thực thi với EXPLAIN](06-query-performance.md) sẽ so sánh chúng. Điều quan trọng: không còn dòng `Rows Removed by Filter: 999991`.
 
 Để ý: tạo index mất hơn 2 giây, vì PostgreSQL phải đọc cả bảng và sắp xếp 1 triệu giá trị. Trên bảng thật đang phục vụ người dùng, `CREATE INDEX` còn khóa không cho ghi vào bảng trong lúc tạo; khi đó người ta dùng `CREATE INDEX CONCURRENTLY` (chậm hơn nhưng không chặn ghi).
 
@@ -308,7 +308,7 @@ SELECT * FROM perf.orders WHERE status = 'delivered';
  Execution Time: 114.513 ms
 ```
 
-Index có sẵn nhưng với `'delivered'` PostgreSQL vẫn chọn Seq Scan, và đó là lựa chọn **đúng**: 85% số dòng khớp, nên đọc cả bảng một lượt từ đầu tới cuối rẻ hơn là tra index 850.000 lần rồi nhảy lung tung trong bảng. Bộ lập kế hoạch (planner) biết tỷ lệ này nhờ **thống kê** về dữ liệu (sẽ học ở [Ngày 20](06-query-performance.md)).
+Index có sẵn nhưng với `'delivered'` PostgreSQL vẫn chọn Seq Scan, và đó là lựa chọn **đúng**: 85% số dòng khớp, nên đọc cả bảng một lượt từ đầu tới cuối rẻ hơn là tra index 850.000 lần rồi nhảy lung tung trong bảng. Bộ lập kế hoạch (planner) biết tỷ lệ này nhờ **thống kê** về dữ liệu (sẽ học ở [Đọc kế hoạch thực thi với EXPLAIN](06-query-performance.md)).
 
 Ngay cả với `'pending'` (1% số dòng), 9.860 dòng nằm rải trên 5.767 khối dữ liệu, nên vẫn tốn khoảng 38 ms. Index trên cột chỉ có vài giá trị khác nhau như `status`, `is_active`, giới tính... hiếm khi đáng giá; mục tiếp theo có cách tốt hơn.
 
@@ -472,7 +472,7 @@ WHERE email = 'user4242@example.com';
 DROP INDEX perf.idx_customers_email_lower;
 ```
 
-Bài học: index phải khớp với **cách viết điều kiện**. [Ngày 28](/lessons/3d1620b6-aaf6-5983-a916-0f2d070b6113) sẽ học cách viết lại điều kiện để không cần bọc hàm quanh cột (gọi là viết điều kiện *sargable*).
+Bài học: index phải khớp với **cách viết điều kiện**. [Tối ưu truy vấn](/lessons/3d1620b6-aaf6-5983-a916-0f2d070b6113) sẽ học cách viết lại điều kiện để không cần bọc hàm quanh cột (gọi là viết điều kiện *sargable*).
 
 > **Ghi chú dialect:** MySQL hỗ trợ index trên biểu thức từ bản 8.0.13 (cú pháp hai lớp ngoặc: `CREATE INDEX ... ON customers ((lower(email)));`). SQL Server không index thẳng biểu thức mà tạo cột tính toán (computed column) rồi index cột đó.
 
@@ -594,7 +594,7 @@ DROP INDEX perf.idx_orders_status;
 
 **2. Sai thứ tự cột trong index nhiều cột.** Truy vấn hay chạy là "đơn của một khách, mới nhất trước" mà tạo index `(order_date, customer_id)` thì điều kiện `customer_id = 4242` không phải tiền tố trái. Đúng: `(customer_id, order_date)`.
 
-**3. Bọc hàm quanh cột có index.** `WHERE lower(email) = ...` không dùng index thường trên `email`. Hoặc tạo expression index đúng biểu thức, hoặc viết lại điều kiện ([Ngày 28](/lessons/3d1620b6-aaf6-5983-a916-0f2d070b6113)).
+**3. Bọc hàm quanh cột có index.** `WHERE lower(email) = ...` không dùng index thường trên `email`. Hoặc tạo expression index đúng biểu thức, hoặc viết lại điều kiện ([Tối ưu truy vấn](/lessons/3d1620b6-aaf6-5983-a916-0f2d070b6113)).
 
 **4. Tạo index cho mọi cột "cho chắc".** Mỗi index làm chậm `INSERT`/`UPDATE`/`DELETE` và tốn dung lượng (bảng chép ở trên: 13 MB dữ liệu, 19 MB index).
 
