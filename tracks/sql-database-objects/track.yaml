@@ -1,0 +1,30 @@
+# Track (lộ trình). Đặc tả đầy đủ: CONTENT-SPECIFICATION §3.1
+# https://github.com/hcmute-dsc/learning-hub-docs/blob/main/docs/product/CONTENT-SPECIFICATION.md
+
+# Khóa của track trong database. KHÔNG BAO GIỜ đổi (đổi là mất tiến độ học).
+uid: 01a23ac7-3afb-7c11-9f00-d79edb3cb0ef
+slug: sql-database-objects
+title: "SQL: database objects"
+summary: "Những thứ sống bên trong database ngoài bảng: index cho truy vấn nhanh, transaction giữ dữ liệu đúng, function, stored procedure, trigger, view, và đọc kế hoạch thực thi với EXPLAIN. Cần học xong track SQL trung cấp trước."
+language: vi
+level: intermediate
+estimatedHours: 17
+tags: [sql, postgresql, database]
+outcomes:
+  - "Tạo index đúng chỗ và kiểm tra bằng EXPLAIN rằng truy vấn dùng nó"
+  - "Giữ dữ liệu đúng bằng transaction và hiểu ACID, mức cô lập"
+  - "Viết function, stored procedure, trigger và view trong PostgreSQL"
+  - "Đọc kế hoạch thực thi để tìm chỗ truy vấn chậm"
+maintainers: [github:TienNHM]
+license: MIT
+# Thứ tự trên trang danh sách track (nhỏ đứng trước). Ngay sau sql-30-days (10).
+position: 12
+# Tách từ track sql-30-days (learning-hub-content#58); nội dung gốc từ hcmute-dsc/sql-challenge.
+source: { repo: hcmute-dsc/learning-hub-track-sql-30-days, commit: 0fbf73dea19dcdfd58994df63742620d3b394322 }
+# Cùng bộ file cài đặt với sql-30-days: Docker Compose và dữ liệu DSC Shop.
+downloads:
+  - slug: setup
+    title: "Bộ file cài đặt: Docker Compose và dữ liệu DSC Shop"
+    paths: [docker-compose.yml, setup/]
+modules:
+  - 01-database-objects

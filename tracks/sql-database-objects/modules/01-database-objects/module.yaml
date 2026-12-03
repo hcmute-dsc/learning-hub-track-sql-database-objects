@@ -1,0 +1,19 @@
+uid: "a6897387-f521-5180-b7d2-616ec5166f85"
+slug: "database-objects"
+title: "Chặng 3: Index, transaction và các đối tượng database"
+lessons:
+  - 01-index
+  - 02-transactions-acid
+  - 03-stored-procedures-functions
+  - 04-triggers
+  - 05-views
+  - 06-query-performance
+  - 07-review
+exercises:
+  - index-exercises
+  - transactions-acid-exercises
+  - stored-procedures-functions-exercises
+  - triggers-exercises
+  - views-exercises
+  - query-performance-exercises
+  - review-3-exercises
