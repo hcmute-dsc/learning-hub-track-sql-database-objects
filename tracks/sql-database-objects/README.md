@@ -10,7 +10,7 @@ Cần Docker. Trong thư mục này chạy `docker compose up -d`, xem [setup/RE
 
 ## Mục lục
 
-### Chặng 3: Index, transaction và các đối tượng database
+### Chương 1: Index, transaction và các đối tượng database
 
 - [Index](modules/01-database-objects/lessons/01-index.md)
 - [Transaction và ACID](modules/01-database-objects/lessons/02-transactions-acid.md)
